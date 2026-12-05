@@ -1,0 +1,78 @@
+const svg = 'http://www.w3.org/2000/svg';
+
+function primitive(tag, attributes) {
+  const node = document.createElementNS(svg, tag);
+  for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+  return node;
+}
+
+function prepareLens(element, index) {
+  const width = Math.round(element.clientWidth);
+  const height = Math.round(element.clientHeight);
+  if (!width || !height) return;
+  const radius = Math.min(parseFloat(getComputedStyle(element).borderTopLeftRadius) || 0, width / 2, height / 2);
+  const deep = element.dataset.glass === 'deep';
+  const bevel = Math.min(23, radius);
+  const strength = deep ? 86 : 60;
+  const density = Math.min(1, 720 / width, 420 / height);
+  const map = document.createElement('canvas');
+  map.width = Math.round(width * density);
+  map.height = Math.round(height * density);
+  const context = map.getContext('2d');
+  if (!context || !map.width || !map.height) return;
+  const displacement = context.createImageData(map.width, map.height);
+  const highlight = context.createImageData(map.width, map.height);
+  const w = map.width, h = map.height;
+  const r = radius * density, edgeWidth = Math.max(.001, bevel * density);
+
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const px = x + .5 - w / 2;
+      const py = y + .5 - h / 2;
+      const edgeX = Math.abs(px) - w / 2 + r;
+      const edgeY = Math.abs(py) - h / 2 + r;
+      const dx = Math.max(edgeX, 0), dy = Math.max(edgeY, 0);
+      const corner = Math.hypot(dx, dy);
+      const depth = r - corner - Math.min(Math.max(edgeX, edgeY), 0);
+      const t = Math.min(1, Math.max(.018, depth / edgeWidth));
+      const slope = .88 * (1 - t) ** 1.7 / Math.sqrt(t * (2 - t));
+      const incident = Math.atan(slope);
+      const refracted = Math.asin(Math.sin(incident) / 1.52);
+      const offset = Math.min(28, 42 * Math.tan(incident - refracted));
+      const nx = corner ? Math.sign(px) * dx / corner : 0;
+      const ny = corner ? Math.sign(py) * dy / corner : 0;
+      const rim = 1 - t;
+      const i = (y * w + x) * 4;
+      displacement.data.set([
+        128 - nx * offset * 255 / 60,
+        128 - ny * offset * 255 / 60,
+        128, 255,
+      ], i);
+      const specular = Math.max(0, -.38 * nx - .92 * ny) ** 2 + .21 * Math.max(0, ny);
+      highlight.data.set([244, 255, 220, (deep ? 128 : 105) * rim ** 3 * specular], i);
+    }
+  }
+
+  const id = 'glass-lens-' + index;
+  const filter = primitive('filter', { id, x: '0%', y: '0%', width: '100%', height: '100%', 'color-interpolation-filters': 'sRGB' });
+  context.putImageData(displacement, 0, 0);
+  filter.append(
+    primitive('feImage', { href: map.toDataURL(), x: 0, y: 0, width, height, result: 'lens' }),
+    primitive('feDisplacementMap', { in: 'SourceGraphic', in2: 'lens', scale: strength, xChannelSelector: 'R', yChannelSelector: 'G' }),
+  );
+  document.getElementById(id)?.remove();
+  document.querySelector('#glass-filters').append(filter);
+  context.putImageData(highlight, 0, 0);
+  element.style.setProperty('--glass-filter', 'url(#' + id + ')');
+  element.style.setProperty('--glass-shine', 'url("' + map.toDataURL() + '")');
+  element.setAttribute('data-refractive', '');
+}
+
+export function mountGlass() {
+  const chromium = /Chrom(?:e|ium)\//.test(navigator.userAgent) && !/CriOS\//.test(navigator.userAgent);
+  if (!chromium || !CSS.supports('backdrop-filter', 'url(#lens)')) return;
+  document.querySelectorAll('.glass').forEach((element, index) => {
+    const observer = new ResizeObserver(() => prepareLens(element, index));
+    observer.observe(element);
+  });
+}

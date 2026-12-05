@@ -1,0 +1,277 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T14:36:58Z",
+  "title": "Design System for Blake — Portfolio",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Pale lime",
+        "tonalRamp": [
+          "oklch(15% 0.091 122.8)",
+          "oklch(25% 0.091 122.8)",
+          "oklch(36% 0.091 122.8)",
+          "oklch(47% 0.091 122.8)",
+          "oklch(59% 0.091 122.8)",
+          "oklch(71% 0.091 122.8)",
+          "oklch(83% 0.091 122.8)",
+          "oklch(95% 0.091 122.8)"
+        ]
+      },
+      "primary-hover": {
+        "role": "primary",
+        "displayName": "Bright lime",
+        "tonalRamp": [
+          "oklch(15% 0.072 123.8)",
+          "oklch(25% 0.072 123.8)",
+          "oklch(36% 0.072 123.8)",
+          "oklch(47% 0.072 123.8)",
+          "oklch(59% 0.072 123.8)",
+          "oklch(71% 0.072 123.8)",
+          "oklch(83% 0.072 123.8)",
+          "oklch(95% 0.072 123.8)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Dark ink",
+        "tonalRamp": [
+          "oklch(15% 0.015 166.2)",
+          "oklch(25% 0.015 166.2)",
+          "oklch(36% 0.015 166.2)",
+          "oklch(47% 0.015 166.2)",
+          "oklch(59% 0.015 166.2)",
+          "oklch(71% 0.015 166.2)",
+          "oklch(83% 0.015 166.2)",
+          "oklch(95% 0.015 166.2)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Gallery paper",
+        "tonalRamp": [
+          "oklch(15% 0.013 106.7)",
+          "oklch(25% 0.013 106.7)",
+          "oklch(36% 0.013 106.7)",
+          "oklch(47% 0.013 106.7)",
+          "oklch(59% 0.013 106.7)",
+          "oklch(71% 0.013 106.7)",
+          "oklch(83% 0.013 106.7)",
+          "oklch(95% 0.013 106.7)"
+        ]
+      },
+      "moss": {
+        "role": "neutral",
+        "displayName": "Deep moss",
+        "tonalRamp": [
+          "oklch(15% 0.012 178.1)",
+          "oklch(25% 0.012 178.1)",
+          "oklch(36% 0.012 178.1)",
+          "oklch(47% 0.012 178.1)",
+          "oklch(59% 0.012 178.1)",
+          "oklch(71% 0.012 178.1)",
+          "oklch(83% 0.012 178.1)",
+          "oklch(95% 0.012 178.1)"
+        ]
+      },
+      "light-text": {
+        "role": "neutral",
+        "displayName": "Warm white",
+        "tonalRamp": [
+          "oklch(15% 0.019 106.7)",
+          "oklch(25% 0.019 106.7)",
+          "oklch(36% 0.019 106.7)",
+          "oklch(47% 0.019 106.7)",
+          "oklch(59% 0.019 106.7)",
+          "oklch(71% 0.019 106.7)",
+          "oklch(83% 0.019 106.7)",
+          "oklch(95% 0.019 106.7)"
+        ]
+      },
+      "lens": {
+        "role": "neutral",
+        "displayName": "Lens green",
+        "tonalRamp": [
+          "oklch(15% 0.028 158.8)",
+          "oklch(25% 0.028 158.8)",
+          "oklch(36% 0.028 158.8)",
+          "oklch(47% 0.028 158.8)",
+          "oklch(59% 0.028 158.8)",
+          "oklch(71% 0.028 158.8)",
+          "oklch(83% 0.028 158.8)",
+          "oklch(95% 0.028 158.8)"
+        ]
+      },
+      "case-surface": {
+        "role": "neutral",
+        "displayName": "Case surface",
+        "tonalRamp": [
+          "oklch(15% 0.027 159.5)",
+          "oklch(25% 0.027 159.5)",
+          "oklch(36% 0.027 159.5)",
+          "oklch(47% 0.027 159.5)",
+          "oklch(59% 0.027 159.5)",
+          "oklch(71% 0.027 159.5)",
+          "oklch(83% 0.027 159.5)",
+          "oklch(95% 0.027 159.5)"
+        ]
+      },
+      "focus": {
+        "role": "primary",
+        "displayName": "Focus green",
+        "tonalRamp": [
+          "oklch(15% 0.096 140.1)",
+          "oklch(25% 0.096 140.1)",
+          "oklch(36% 0.096 140.1)",
+          "oklch(47% 0.096 140.1)",
+          "oklch(59% 0.096 140.1)",
+          "oklch(71% 0.096 140.1)",
+          "oklch(83% 0.096 140.1)",
+          "oklch(95% 0.096 140.1)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Hero display",
+        "purpose": "Two-line opening title."
+      },
+      "headline": {
+        "displayName": "Section title",
+        "purpose": "Work and contact headings."
+      },
+      "project-title": {
+        "displayName": "Project title",
+        "purpose": "Project captions beneath gallery media."
+      }
+    },
+    "shadows": [
+      {
+        "name": "sculpture-shadow",
+        "value": "0 28px 36px #0e171c88",
+        "purpose": "Drop shadow following the WebGL ring silhouette."
+      },
+      {
+        "name": "inset-image-shadow",
+        "value": "0 14px 36px #20201948",
+        "purpose": "Shadows the inset WhiteBeard screenshot."
+      },
+      {
+        "name": "lens-rim",
+        "value": "inset 0 1px 1px #efffd339, inset 0 -1px 2px #e6ffc21b",
+        "purpose": "Highlights the glass bevel."
+      }
+    ],
+    "motion": [
+      {
+        "name": "standard-ease",
+        "value": "cubic-bezier(.2,.8,.24,1)",
+        "purpose": "Shared easing for entrances and interactive lifts."
+      },
+      {
+        "name": "hero-entrance",
+        "value": "850ms",
+        "purpose": "Staggered copy entrance."
+      },
+      {
+        "name": "action-and-tile",
+        "value": "240ms",
+        "purpose": "Hover and press feedback."
+      },
+      {
+        "name": "media-hover",
+        "value": "550ms",
+        "purpose": "Project image scale."
+      },
+      {
+        "name": "dialog-entrance",
+        "value": "300ms",
+        "purpose": "Fade and lift of the detail panel."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "stacked-case",
+        "value": "800px"
+      },
+      {
+        "name": "single-column-gallery",
+        "value": "560px"
+      },
+      {
+        "name": "compact-header",
+        "value": "365px"
+      },
+      {
+        "name": "short-phone-height",
+        "value": "730px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Lime action",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main action with a directional arrow.",
+      "html": "<a class=\"ds-action ds-primary\" href=\"#work\">Explore the work <span aria-hidden=\"true\">↓</span></a>",
+      "css": ".ds-action{display:inline-flex;align-items:center;justify-content:space-between;gap:25px;padding:0 19px;min-height:52px;border:1px solid transparent;border-radius:999px;font:800 14px Manrope,system-ui,sans-serif;text-decoration:none;transition:transform .24s var(--ease,cubic-bezier(.2,.8,.24,1)),background .24s}.ds-action:hover{transform:translateY(-2px)}.ds-action:active{transform:translateY(1px) scale(.98)}.ds-action:focus-visible{outline:2px solid #78a76e;outline-offset:5px}.ds-primary{background:var(--accent,#d7eda9);color:var(--ink,#17201c)}.ds-primary:hover{background:#e7fac5}"
+    },
+    {
+      "name": "Outline action",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary action on deep moss.",
+      "html": "<div class=\"ds-moss\"><a class=\"ds-action ds-outline\" href=\"https://github.com/blake22020\">GitHub <span aria-hidden=\"true\">↗</span></a></div>",
+      "css": ".ds-action{display:inline-flex;align-items:center;justify-content:space-between;gap:25px;padding:0 19px;min-height:52px;border:1px solid transparent;border-radius:999px;font:800 14px Manrope,system-ui,sans-serif;text-decoration:none;transition:transform .24s var(--ease,cubic-bezier(.2,.8,.24,1)),background .24s}.ds-action:hover{transform:translateY(-2px)}.ds-action:active{transform:translateY(1px) scale(.98)}.ds-action:focus-visible{outline:2px solid #78a76e;outline-offset:5px}.ds-moss{display:inline-block;background:#131b19;padding:8px}.ds-outline{color:#efefe1;border-color:#b6c3aa67}.ds-outline:hover{background:#ffffff13}"
+    },
+    {
+      "name": "Glass navigation",
+      "kind": "nav",
+      "refersTo": "navigation",
+      "description": "Section links on the solid fallback lens.",
+      "html": "<nav class=\"ds-lens\" aria-label=\"Navigation\"><a class=\"ds-segment\" href=\"#work\">Work</a><a class=\"ds-segment\" href=\"#contact\">Contact</a></nav>",
+      "css": ".ds-lens{position:relative;isolation:isolate;border:1px solid #f3ffd140;border-radius:999px;background:#304137e8;color:#efefe1;box-shadow:inset 0 1px 1px #efffd339,inset 0 -1px 2px #e6ffc21b;display:inline-flex;gap:4px;padding:3px}.ds-lens::after{content:\"\";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(160deg,#edffd320,transparent 42%,transparent 65%,#d2e8b01b)}.ds-segment{display:grid;place-items:center;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:inherit;font:700 13px Manrope,system-ui,sans-serif;text-decoration:none;cursor:pointer;transition:background .2s,color .2s}.ds-segment:hover{background:#f0ffe627}.ds-segment:focus-visible{outline:2px solid #78a76e;outline-offset:5px}.ds-segment[aria-pressed=true]{background:var(--accent,#d7eda9);color:var(--ink,#17201c)}"
+    },
+    {
+      "name": "Language segments",
+      "kind": "custom",
+      "refersTo": "segmented-control",
+      "description": "Lime selection inside the glass rim.",
+      "html": "<div class=\"ds-lens ds-lang\" role=\"group\" aria-label=\"Language\"><button class=\"ds-segment\" type=\"button\" aria-pressed=\"true\" lang=\"ru\" aria-label=\"Русский\">RU</button><button class=\"ds-segment\" type=\"button\" aria-pressed=\"false\" lang=\"en\" aria-label=\"English\">EN</button></div>",
+      "css": ".ds-lens{position:relative;isolation:isolate;border:1px solid #f3ffd140;border-radius:999px;background:#304137e8;color:#efefe1;box-shadow:inset 0 1px 1px #efffd339,inset 0 -1px 2px #e6ffc21b;display:inline-flex;gap:4px;padding:3px}.ds-lens::after{content:\"\";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(160deg,#edffd320,transparent 42%,transparent 65%,#d2e8b01b)}.ds-segment{display:grid;place-items:center;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:inherit;font:700 13px Manrope,system-ui,sans-serif;text-decoration:none;cursor:pointer;transition:background .2s,color .2s}.ds-segment:hover{background:#f0ffe627}.ds-segment:focus-visible{outline:2px solid #78a76e;outline-offset:5px}.ds-segment[aria-pressed=true]{background:var(--accent,#d7eda9);color:var(--ink,#17201c)}.ds-lang .ds-segment{min-width:44px;padding:0 8px}"
+    },
+    {
+      "name": "WhiteBeard tile",
+      "kind": "card",
+      "refersTo": "project-media",
+      "description": "Inset project preview with a caption and circular action arrow.",
+      "html": "<button type=\"button\" class=\"ds-tile\" aria-haspopup=\"dialog\"><span class=\"ds-stage\"><img src=\"data:image/webp;base64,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\" alt=\"\"></span><span class=\"ds-caption\"><span><strong>WhiteBeard</strong><small>Development studio website</small></span><span class=\"ds-arrow\" aria-hidden=\"true\">↗</span></span></button>",
+      "css": ".ds-tile{display:block;width:min(100%,360px);padding:0;border:0;background:var(--paper,#eeeee4);color:var(--ink,#17201c);text-align:left;font-family:Manrope,system-ui,sans-serif;cursor:pointer;transition:transform .24s var(--ease,cubic-bezier(.2,.8,.24,1))}.ds-tile:hover{transform:translateY(-2px)}.ds-tile:active{transform:translateY(1px)}.ds-tile:focus-visible{outline:2px solid #78a76e;outline-offset:5px}.ds-stage{display:grid;place-items:center;aspect-ratio:1.39;overflow:hidden;border-radius:8px;background:#cbc9bb}.ds-stage img{width:85%;height:auto;border-radius:6px;box-shadow:0 14px 36px #20201948;transition:transform .55s var(--ease,cubic-bezier(.2,.8,.24,1))}.ds-tile:hover img{transform:scale(1.03)}.ds-caption{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:17px 0 21px;border-bottom:1px solid #2b3c3742}.ds-caption strong{display:block;font-size:25px;font-weight:650;letter-spacing:-.053em;line-height:1.1}.ds-caption small{display:block;margin-top:5px;color:#465347;font-size:14px}.ds-arrow{display:grid;place-items:center;width:44px;height:44px;border:1px solid #2b3c3752;border-radius:50%;font-size:20px;transition:background .24s,color .24s}.ds-tile:hover .ds-arrow{background:var(--ink,#17201c);color:var(--paper,#eeeee4)}"
+    },
+    {
+      "name": "Project dialog",
+      "kind": "custom",
+      "refersTo": "project-dialog",
+      "description": "Detail panel styling with the round glass close control.",
+      "html": "<article class=\"ds-case\"><button class=\"ds-case-close\" type=\"button\" aria-label=\"Close\">×</button><p class=\"ds-case-kind\">Development studio website</p><h2 class=\"ds-case-title\">WhiteBeard</h2></article>",
+      "css": ".ds-case{position:relative;width:min(360px,100%);box-sizing:border-box;padding:60px 24px 24px;border:1px solid #687c67;border-radius:16px;background:#203027;color:var(--paper,#eeeee4);font-family:Manrope,system-ui,sans-serif}.ds-case-title{font-size:37px;letter-spacing:-.075em;margin:8px 0 15px}.ds-case-kind{font-size:12px;letter-spacing:.14em;font-weight:750;text-transform:uppercase;margin:0}.ds-case-close{position:relative;isolation:isolate;border:1px solid #f3ffd140;border-radius:999px;background:#304137e8;color:#efefe1;box-shadow:inset 0 1px 1px #efffd339,inset 0 -1px 2px #e6ffc21b;position:absolute;top:12px;right:12px;display:grid;place-items:center;width:44px;height:44px;font:400 26px/1 Manrope,system-ui,sans-serif;cursor:pointer}.ds-case-close:hover{border-color:var(--accent,#d7eda9)}.ds-case-close:focus-visible{outline:2px solid #78a76e;outline-offset:5px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Optical gallery",
+    "overview": "Large Manrope typography and a sculpted ring share the opening view. Dark moss, reflective metal and a faint grid give the introduction depth. The work section uses a pale ground so each project image can retain its own color and composition. Contact returns to deep moss.",
+    "keyCharacteristics": [
+      "Bilingual Manrope typography with the same hierarchy in Russian and English.",
+      "Original procedural 3D and live glass optics on compact controls.",
+      "Project screenshots as the focal points of a two-item gallery."
+    ],
+    "rules": [],
+    "dos": [
+      "Do give the opening title and original ring room to read as separate shapes.",
+      "Do let project imagery carry the gallery and keep metadata immediately below it.",
+      "Do preserve keyboard focus and the solid glass and static sculpture fallbacks."
+    ],
+    "donts": []
+  }
+}
