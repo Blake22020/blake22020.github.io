@@ -85,7 +85,9 @@ export function mountHeaderGlass() {
     const combined = roundedRect(left, top, right - left, bottom - top, Math.min(29, (bottom - top) / 2));
     geometry = { boxes, travelX: [brandEnd - brand.left, 0, languageEnd - language.left], travelY, combined };
 
-    const density = Math.min(1, 960 / width);
+    // The distance field and two PNG maps are rebuilt while scrolling. Render
+    // them at a bounded resolution and let the browser scale the glass layer.
+    const density = Math.min(0.4, 480 / width);
     const w = Math.ceil(width * density);
     const h = Math.ceil(height * density);
     for (const context of [sheen, mask, refraction].filter(Boolean)) {
