@@ -6,6 +6,7 @@ import briefcase from 'eva-icons/outline/svg/briefcase-outline.svg?raw';
 import message from 'eva-icons/outline/svg/message-circle-outline.svg?raw';
 import arrow from 'eva-icons/outline/svg/arrow-forward-outline.svg?raw';
 import { mountGlass } from './glass.js';
+import { mountHeaderGlass } from './header-glass.js';
 import { mountSculpture } from './sculpture.js';
 
 const asset = name => import.meta.env.BASE_URL + 'media/' + name;
@@ -151,34 +152,37 @@ document.querySelectorAll('.navigation a').forEach((link, index) => {
   link.addEventListener('blur', () => morph.morphTo(morphPaths[index]));
 });
 
-const header = document.querySelector('.site-header');
-let headerFrame = 0;
-function updateHeaderTone() {
-  headerFrame = 0;
-  const bounds = header.getBoundingClientRect();
-  const x = window.innerWidth / 2;
-  const y = Math.min(window.innerHeight - 1, bounds.top + bounds.height / 2);
-  const section = document.elementsFromPoint(x, y).find(element => element.matches('main > section'));
-  header.classList.toggle('on-light', Boolean(section?.matches('.work, .stack')));
-  const hero = document.querySelector('.hero');
-  const progress = reducedMotion.matches ? (window.scrollY > 0 ? 1 : 0) : Math.min(1, Math.max(0, window.scrollY / (hero.offsetHeight / 2)));
-  header.style.setProperty('--merge', progress.toFixed(4));
-  const bar = header.querySelector('.header-inner');
-  const brand = bar.querySelector('.wordmark');
-  const languages = bar.querySelector('.languages');
-  const targetWidth = Math.min(bar.clientWidth, 630);
-  const targetLeft = (bar.clientWidth - targetWidth) / 2;
-  const mobile = window.innerWidth <= 560;
-  header.style.setProperty('--brand-travel', (mobile ? 0 : targetLeft + 5 - brand.offsetLeft) + 'px');
-  header.style.setProperty('--languages-travel', (mobile ? 0 : targetLeft + targetWidth - 5 - languages.offsetWidth - languages.offsetLeft) + 'px');
-  header.classList.toggle('is-merged', progress >= .99);
+mountHeaderGlass();
 
+const optics = document.querySelector('.about-optics');
+const largeLens = optics.querySelector('.about-lens');
+const smallLens = optics.querySelector('.about-orb');
+let opticsFrame = 0;
+let lastOpticsProgress;
 
+function updateOptics() {
+  opticsFrame = 0;
+  const { top, height } = optics.getBoundingClientRect();
+  const still = reducedMotion.matches || motionPaused || document.documentElement.dataset.motion === 'off';
+  const progress = still ? .5 : Math.min(1, Math.max(0, (innerHeight - top) / (innerHeight + height)));
+  if (progress === lastOpticsProgress) return;
+  lastOpticsProgress = progress;
+
+  const phase = progress * Math.PI * 2;
+  const x = Math.sin(phase);
+  const y = Math.cos(phase);
+  const contraction = progress * progress * (3 - 2 * progress);
+  largeLens.style.translate = `${x * 25}% ${y * 17}%`;
+  smallLens.style.translate = `${-x * 66}% ${-y * 58}%`;
+  optics.style.setProperty('--rings-spacing', `${1.48 - contraction * .96}px`);
 }
-function scheduleHeaderTone() {
-  if (!headerFrame) headerFrame = requestAnimationFrame(updateHeaderTone);
+
+function scheduleOptics() {
+  if (!opticsFrame) opticsFrame = requestAnimationFrame(updateOptics);
 }
-window.addEventListener('scroll', scheduleHeaderTone, { passive: true });
-window.addEventListener('resize', scheduleHeaderTone);
-reducedMotion.addEventListener('change', scheduleHeaderTone);
-updateHeaderTone();
+
+window.addEventListener('scroll', scheduleOptics, { passive: true });
+window.addEventListener('resize', scheduleOptics);
+reducedMotion.addEventListener('change', scheduleOptics);
+new MutationObserver(scheduleOptics).observe(motion, { attributeFilter: ['aria-pressed'] });
+scheduleOptics();

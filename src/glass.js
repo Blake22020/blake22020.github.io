@@ -69,10 +69,30 @@ function prepareLens(element, index) {
 }
 
 export function mountGlass() {
-  const chromium = /Chrom(?:e|ium)\//.test(navigator.userAgent) && !/CriOS\//.test(navigator.userAgent);
-  if (!chromium || !CSS.supports('backdrop-filter', 'url(#lens)')) return;
-  document.querySelectorAll('.glass').forEach((element, index) => {
+  if (!supportsGlassRefraction()) return;
+  document.querySelectorAll('.glass:not(.header-inner > *)').forEach((element, index) => {
     const observer = new ResizeObserver(() => prepareLens(element, index));
     observer.observe(element);
   });
+}
+
+export function supportsGlassRefraction() {
+  return /Chrom(?:e|ium)\//.test(navigator.userAgent) && CSS.supports('backdrop-filter', 'url(#lens)');
+}
+
+export function createGlassFilter(id) {
+  const filter = primitive('filter', {
+    id, x: '0%', y: '0%', width: '100%', height: '100%',
+    'color-interpolation-filters': 'sRGB',
+  });
+  const image = primitive('feImage', { x: 0, y: 0, result: 'lens', preserveAspectRatio: 'none' });
+  filter.append(
+    primitive('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: .95, edgeMode: 'duplicate', result: 'softened' }),
+    image,
+    primitive('feDisplacementMap', {
+      in: 'softened', in2: 'lens', scale: 58, xChannelSelector: 'R', yChannelSelector: 'G',
+    }),
+  );
+  document.querySelector('#glass-filters').append(filter);
+  return image;
 }
