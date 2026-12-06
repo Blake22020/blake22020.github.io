@@ -404,11 +404,11 @@ section[id] { scroll-margin-top: 110px; }
   position: absolute;
   pointer-events: none;
   z-index: -1;
-  left: calc(50% - (min(100%, 630px) / 2) * var(--merge));
-  width: calc(min(100%, 630px) * var(--merge));
+  left: 50%;
+  width: min(100%, 630px);
   top: 50%;
   height: 54px;
-  transform: translateY(-50%);
+  transform: translate(-50%, -50%) scaleX(var(--merge));
   opacity: var(--merge);
 }
 .header-inner > .wordmark { translate: calc(var(--brand-travel, 0px) * var(--merge)) 0; }
@@ -431,7 +431,7 @@ section[id] { scroll-margin-top: 110px; }
 .site-header.on-light .merged-glass[data-refractive] { background: rgb(248 248 248 / .5); border-color: rgb(55 55 55 / .18); }
 @media (max-width: 560px) {
   .header-inner > .wordmark, .header-inner > .languages { translate: 0 0; }
-  .merged-glass { top: 0; height: 100%; transform: none; border-radius: 28px; }
+  .merged-glass { top: 0; height: 100%; transform: translateX(-50%) scaleX(var(--merge)); border-radius: 28px; }
 }
 
 .site-header.is-merged .header-inner > :is(.wordmark, .navigation, .languages)[data-refractive] {
