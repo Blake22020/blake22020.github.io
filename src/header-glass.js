@@ -1,5 +1,5 @@
 import { createGlassFilter, supportsGlassRefraction } from './glass.js';
-import { glassContour } from './glass-contour.js';
+import { glassContour, joinGlass } from './glass-contour.js';
 
 const padding = 12;
 const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
@@ -34,12 +34,6 @@ function dropDistance(x, y, shape) {
   const stretchX = (shape.pullRight * ease(clamp(across * 1.45)) -
     shape.pullLeft * ease(clamp(-across * 1.45))) * horizontal;
   return distance(x - stretchX, y, shape);
-}
-
-// Blend the distance fields before taking their outline, so the neck has its own normals.
-function join(a, b, reach) {
-  const overlap = Math.max(0, reach - Math.abs(a - b));
-  return Math.min(a, b) - overlap * overlap / (4 * reach);
 }
 
 export function mountHeaderGlass() {
@@ -127,8 +121,8 @@ export function mountHeaderGlass() {
     function sample(x, y) {
       if (settled === 1) return distance(x, y, combined);
       const center = dropDistance(x, y, shapes[1]);
-      const right = join(center, dropDistance(x, y, shapes[2]), reach);
-      const drops = join(right, dropDistance(x, y, shapes[0]), reach * .82);
+      const right = joinGlass(center, dropDistance(x, y, shapes[2]), reach);
+      const drops = joinGlass(right, dropDistance(x, y, shapes[0]), reach * .82);
       return settled ? mix(drops, distance(x, y, combined), settled) : drops;
     }
 

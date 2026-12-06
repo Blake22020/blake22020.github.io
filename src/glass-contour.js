@@ -73,3 +73,8 @@ export function glassContour(width, height, distance) {
   }
   return path;
 }
+// Blend distances before tracing the boundary so the bridge has its own normals.
+export function joinGlass(a, b, reach) {
+  const overlap = Math.max(0, reach - Math.abs(a - b));
+  return Math.min(a, b) - overlap * overlap / (4 * reach);
+}

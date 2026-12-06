@@ -6,6 +6,7 @@ import briefcase from 'eva-icons/outline/svg/briefcase-outline.svg?raw';
 import message from 'eva-icons/outline/svg/message-circle-outline.svg?raw';
 import arrow from 'eva-icons/outline/svg/arrow-forward-outline.svg?raw';
 import { mountGlass } from './glass.js';
+import { mountAboutOptics } from './about-optics.js';
 import { mountHeaderGlass } from './header-glass.js';
 import { mountSculpture } from './sculpture.js';
 
@@ -153,36 +154,4 @@ document.querySelectorAll('.navigation a').forEach((link, index) => {
 });
 
 mountHeaderGlass();
-
-const optics = document.querySelector('.about-optics');
-const largeLens = optics.querySelector('.about-lens');
-const smallLens = optics.querySelector('.about-orb');
-let opticsFrame = 0;
-let lastOpticsProgress;
-
-function updateOptics() {
-  opticsFrame = 0;
-  const { top, height } = optics.getBoundingClientRect();
-  const still = reducedMotion.matches || motionPaused || document.documentElement.dataset.motion === 'off';
-  const progress = still ? .5 : Math.min(1, Math.max(0, (innerHeight - top) / (innerHeight + height)));
-  if (progress === lastOpticsProgress) return;
-  lastOpticsProgress = progress;
-
-  const phase = progress * Math.PI * 2;
-  const x = Math.sin(phase);
-  const y = Math.cos(phase);
-  const contraction = progress * progress * (3 - 2 * progress);
-  largeLens.style.translate = `${x * 25}% ${y * 17}%`;
-  smallLens.style.translate = `${-x * 66}% ${-y * 58}%`;
-  optics.style.setProperty('--rings-spacing', `${1.48 - contraction * .96}px`);
-}
-
-function scheduleOptics() {
-  if (!opticsFrame) opticsFrame = requestAnimationFrame(updateOptics);
-}
-
-window.addEventListener('scroll', scheduleOptics, { passive: true });
-window.addEventListener('resize', scheduleOptics);
-reducedMotion.addEventListener('change', scheduleOptics);
-new MutationObserver(scheduleOptics).observe(motion, { attributeFilter: ['aria-pressed'] });
-scheduleOptics();
+mountAboutOptics(motion);
