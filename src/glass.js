@@ -80,19 +80,34 @@ export function supportsGlassRefraction() {
   return /Chrom(?:e|ium)\//.test(navigator.userAgent) && CSS.supports('backdrop-filter', 'url(#lens)');
 }
 
-export function createGlassFilter(id, scale) {
+export function createHeaderRefraction() {
   const filter = primitive('filter', {
-    id, x: '0%', y: '0%', width: '100%', height: '100%',
+    id: 'header-liquid-lens', x: '0%', y: '0%', width: '100%', height: '100%',
     'color-interpolation-filters': 'sRGB',
   });
-  const image = primitive('feImage', { x: 0, y: 0, result: 'lens', preserveAspectRatio: 'none' });
+  const top = primitive('feFlood', { 'flood-color': '#80d080', x: 0, result: 'top' });
+  const bottom = primitive('feFlood', { 'flood-color': '#803080', x: 0, result: 'bottom' });
+  const merge = primitive('feMerge', { result: 'bands' });
+  for (const layer of ['neutral', 'top', 'bottom']) {
+    merge.append(primitive('feMergeNode', { in: layer }));
+  }
   filter.append(
-    primitive('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: .95, edgeMode: 'duplicate', result: 'softened' }),
-    image,
+    primitive('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: .8, edgeMode: 'duplicate', result: 'softened' }),
+    primitive('feFlood', { 'flood-color': '#808080', result: 'neutral' }),
+    top,
+    bottom,
+    merge,
+    primitive('feGaussianBlur', { in: 'bands', stdDeviation: '0 3', edgeMode: 'duplicate', result: 'lens' }),
     primitive('feDisplacementMap', {
-      in: 'softened', in2: 'lens', scale, xChannelSelector: 'R', yChannelSelector: 'G',
+      in: 'softened', in2: 'lens', scale: 82, xChannelSelector: 'R', yChannelSelector: 'G',
     }),
   );
   document.querySelector('#glass-filters').append(filter);
-  return image;
+  return (width, upperEdge, lowerEdge) => {
+    for (const [band, y] of [[top, upperEdge - 4], [bottom, lowerEdge - 8]]) {
+      band.setAttribute('y', y);
+      band.setAttribute('width', width);
+      band.setAttribute('height', 12);
+    }
+  };
 }

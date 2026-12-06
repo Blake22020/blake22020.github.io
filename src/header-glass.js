@@ -1,6 +1,5 @@
-import { createGlassFilter, supportsGlassRefraction } from './glass.js';
+import { createHeaderRefraction, supportsGlassRefraction } from './glass.js';
 import { glassContour, joinGlass } from './glass-contour.js';
-import { createLiveRefraction } from './live-refraction.js';
 
 const padding = 12;
 const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
@@ -41,17 +40,13 @@ export function mountHeaderGlass() {
   const header = document.querySelector('.site-header');
   const bar = header.querySelector('.header-inner');
   const pane = header.querySelector('.header-glass');
-  const sheen = pane.querySelector('canvas').getContext('2d');
   const outline = pane.querySelector('.header-rim path');
-  const refraction = supportsGlassRefraction() && document.createElement('canvas').getContext('2d');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const reduceTransparency = matchMedia('(prefers-reduced-transparency: reduce)');
   const mobile = matchMedia('(max-width: 560px)');
   const controls = [...bar.querySelectorAll(':scope > .glass')];
-  const lens = refraction && sheen && createGlassFilter('header-liquid-lens', 82);
-  let geometry, maps, lastProgress;
-  let paintOptics, paintLive, liveTexture, opticsProgress, idleTimer;
-  let lastLiveFrame = -Infinity;
+  const sizeRefraction = supportsGlassRefraction() && createHeaderRefraction();
+  let geometry, lastProgress;
   let frame = 0;
   let progress;
   let speed = 0;
@@ -77,29 +72,8 @@ export function mountHeaderGlass() {
     const combined = roundedRect(left, top, right - left, bottom - top, Math.min(29, (bottom - top) / 2));
     geometry = { width, height, boxes, travelX: [brandEnd - brand.left, 0, languageEnd - language.left], combined };
 
-    pane.classList.remove('is-refractive');
-    pane.classList.remove('has-detailed-rim');
-    clearTimeout(idleTimer);
-    opticsProgress = undefined;
-    if (lens) {
-      liveTexture = createLiveRefraction(width, height, 320);
-      lastLiveFrame = -Infinity;
-      const density = Math.min(1, 960 / width);
-      const w = Math.ceil(width * density);
-      const h = Math.ceil(height * density);
-      for (const context of [sheen, refraction]) {
-        context.canvas.width = w;
-        context.canvas.height = h;
-      }
-      lens.setAttribute('width', width);
-      lens.setAttribute('height', height);
-      maps = {
-        w, h, dx: width / w, dy: height / h,
-        field: new Float32Array(w * h),
-        rim: sheen.createImageData(w, h),
-        offsets: refraction.createImageData(w, h),
-      };
-    }
+    if (sizeRefraction) sizeRefraction(width, top, bottom);
+    pane.classList.toggle('is-refractive', Boolean(sizeRefraction && !reduceTransparency.matches));
     lastProgress = undefined;
     schedule();
   }
@@ -135,56 +109,6 @@ export function mountHeaderGlass() {
     pane.style.setProperty('--header-shape', 'path(evenodd, "' + path + '")');
     outline.setAttribute('d', path);
     bar.classList.add('has-liquid-glass');
-    paintOptics = () => renderOptics(sample, settled);
-    paintLive = () => liveTexture(lens, sample, 22, 62 + 14 * settled);
-  }
-
-  function renderOptics(sample, settled) {
-    const { w, h, dx, dy, field, rim, offsets } = maps;
-    const bevelWidth = 22;
-    for (let row = 0; row < h; row++) {
-      const y = (row + .5) * dy;
-      for (let col = 0; col < w; col++) {
-        field[row * w + col] = sample((col + .5) * dx, y);
-      }
-    }
-
-    const shade = rim.data;
-    for (let row = 0; row < h; row++) {
-      for (let col = 0; col < w; col++) {
-        const i = row * w + col;
-        const p = i * 4;
-        const depth = -field[i];
-        const coverage = clamp(.5 + depth / Math.max(dx, dy));
-        shade[p + 3] = 0;
-        offsets.data[p] = offsets.data[p + 1] = 128;
-        offsets.data[p + 3] = 255;
-        if (!coverage || depth > bevelWidth) continue;
-
-        const gx = (field[i + (col < w - 1 ? 1 : 0)] - field[i - (col > 0 ? 1 : 0)]) / dx;
-        const gy = (field[i + (row < h - 1 ? w : 0)] - field[i - (row > 0 ? w : 0)]) / dy;
-        const length = Math.sqrt(gx * gx + gy * gy) || 1;
-        const nx = gx / length;
-        const ny = gy / length;
-        const bevel = 1 - clamp(depth / bevelWidth);
-        const glint = Math.max(0, -.57 * nx - .82 * ny);
-        const reflection = Math.max(0, .62 * nx + .78 * ny);
-        const fineEdge = clamp(1 - depth / 2);
-        const lightAlongEdge = .64 + .36 * Math.sin((col / w + .12) * Math.PI);
-        shade[p] = 241;
-        shade[p + 1] = 250;
-        shade[p + 2] = 255;
-        shade[p + 3] = coverage * (lightAlongEdge * glint ** 3 * (166 * fineEdge + 41 * bevel ** 2) +
-          reflection ** 4 * (90 * fineEdge + 30 * bevel ** 3) + 18 * fineEdge);
-        const offset = (62 + 14 * settled) * bevel * bevel * Math.sqrt(bevel) * coverage;
-        offsets.data[p] = 128 - nx * offset;
-        offsets.data[p + 1] = 128 - ny * offset;
-      }
-    }
-
-    sheen.putImageData(rim, 0, 0);
-    refraction.putImageData(offsets, 0, 0);
-    lens.setAttribute('href', refraction.canvas.toDataURL());
   }
 
   function update(time) {
@@ -211,27 +135,9 @@ export function mountHeaderGlass() {
       lastTime = 0;
     }
     const morph = clamp(progress);
-    const shapeChanged = lastProgress !== morph;
-    if (shapeChanged) {
-      pane.classList.remove('has-detailed-rim');
+    if (lastProgress !== morph) {
       render(morph);
       lastProgress = morph;
-      opticsProgress = undefined;
-    }
-    clearTimeout(idleTimer);
-    if (lens && !reduceTransparency.matches) {
-      if (shapeChanged && (time - lastLiveFrame >= 32 || !moving)) {
-        paintLive();
-        lastLiveFrame = time;
-        pane.classList.add('is-refractive');
-      }
-      if (!moving && opticsProgress !== morph) {
-        idleTimer = setTimeout(() => {
-          paintOptics();
-          opticsProgress = morph;
-          pane.classList.add('has-detailed-rim');
-        }, 120);
-      }
     }
     if (moving) schedule();
   }

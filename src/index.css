@@ -276,7 +276,9 @@ body:has(dialog[open]) { overflow: hidden; }
   -webkit-backdrop-filter: blur(1.6px);
   backdrop-filter: blur(1.6px);
 }
-.optics-glass.is-refractive { backdrop-filter: url(#about-liquid-lens); }
+.optics-art { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
+.about-optics.has-live-art .optics-art { visibility: visible; }
+.about-optics.has-live-art :is(.optics-glass), .about-optics.has-live-art::before { visibility: hidden; }
 .optics-glass svg { display: block; }
 .optics-glow { opacity: .4; }
 .stack { background: #e0ead8; color: var(--ink); }
@@ -395,9 +397,7 @@ section[id] { scroll-margin-top: 110px; }
   --glass-tint: rgb(17 28 26 / .42);
   backdrop-filter: saturate(1.14) brightness(var(--glass-brightness, .72)) url(#header-liquid-lens);
 }
-.header-glass :is(svg, canvas) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-.header-glass canvas, .header-glass.has-detailed-rim .header-rim { visibility: hidden; }
-.header-glass.has-detailed-rim canvas { visibility: visible; }
+.header-glass svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .has-liquid-glass > .glass {
   background: transparent;
   border-color: transparent;
@@ -437,5 +437,5 @@ section[id] { scroll-margin-top: 110px; }
   }
   .site-header .header-glass { background: #24352f; backdrop-filter: none; -webkit-backdrop-filter: none; }
   .site-header.on-light .header-glass { background: #eef3ef; }
-  .header-glass :is(canvas, .header-rim) { visibility: hidden; }
+  .header-glass .header-rim { visibility: hidden; }
 }
