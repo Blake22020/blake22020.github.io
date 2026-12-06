@@ -80,7 +80,7 @@ export function supportsGlassRefraction() {
   return /Chrom(?:e|ium)\//.test(navigator.userAgent) && CSS.supports('backdrop-filter', 'url(#lens)');
 }
 
-export function createGlassFilter(id) {
+export function createGlassFilter(id, scale) {
   const filter = primitive('filter', {
     id, x: '0%', y: '0%', width: '100%', height: '100%',
     'color-interpolation-filters': 'sRGB',
@@ -90,7 +90,7 @@ export function createGlassFilter(id) {
     primitive('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: .95, edgeMode: 'duplicate', result: 'softened' }),
     image,
     primitive('feDisplacementMap', {
-      in: 'softened', in2: 'lens', scale: 58, xChannelSelector: 'R', yChannelSelector: 'G',
+      in: 'softened', in2: 'lens', scale, xChannelSelector: 'R', yChannelSelector: 'G',
     }),
   );
   document.querySelector('#glass-filters').append(filter);

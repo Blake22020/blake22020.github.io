@@ -47,7 +47,7 @@ export function mountHeaderGlass() {
   const reduceTransparency = matchMedia('(prefers-reduced-transparency: reduce)');
   const mobile = matchMedia('(max-width: 560px)');
   const controls = [...bar.querySelectorAll(':scope > .glass')];
-  const lens = refraction && sheen && createGlassFilter('header-liquid-lens');
+  const lens = refraction && sheen && createGlassFilter('header-liquid-lens', 82);
   let geometry, maps, lastProgress;
   let paintOptics, opticsProgress, idleTimer;
   let frame = 0;
@@ -135,6 +135,7 @@ export function mountHeaderGlass() {
 
   function renderOptics(sample, settled) {
     const { w, h, dx, dy, field, rim, offsets } = maps;
+    const bevelWidth = 22;
     for (let row = 0; row < h; row++) {
       const y = (row + .5) * dy;
       for (let col = 0; col < w; col++) {
@@ -152,14 +153,14 @@ export function mountHeaderGlass() {
         shade[p + 3] = 0;
         offsets.data[p] = offsets.data[p + 1] = 128;
         offsets.data[p + 3] = 255;
-        if (!coverage || depth > 20) continue;
+        if (!coverage || depth > bevelWidth) continue;
 
         const gx = (field[i + (col < w - 1 ? 1 : 0)] - field[i - (col > 0 ? 1 : 0)]) / dx;
         const gy = (field[i + (row < h - 1 ? w : 0)] - field[i - (row > 0 ? w : 0)]) / dy;
         const length = Math.sqrt(gx * gx + gy * gy) || 1;
         const nx = gx / length;
         const ny = gy / length;
-        const bevel = 1 - clamp(depth / 19);
+        const bevel = 1 - clamp(depth / bevelWidth);
         const glint = Math.max(0, -.57 * nx - .82 * ny);
         const reflection = Math.max(0, .62 * nx + .78 * ny);
         const fineEdge = clamp(1 - depth / 2);
@@ -167,8 +168,8 @@ export function mountHeaderGlass() {
         shade[p] = 241;
         shade[p + 1] = 250;
         shade[p + 2] = 255;
-        shade[p + 3] = coverage * (lightAlongEdge * glint ** 3 * (148 * fineEdge + 30 * bevel ** 2) +
-          reflection ** 4 * (76 * fineEdge + 24 * bevel ** 3) + 18 * fineEdge);
+        shade[p + 3] = coverage * (lightAlongEdge * glint ** 3 * (166 * fineEdge + 41 * bevel ** 2) +
+          reflection ** 4 * (90 * fineEdge + 30 * bevel ** 3) + 18 * fineEdge);
         const offset = (62 + 14 * settled) * bevel * bevel * Math.sqrt(bevel) * coverage;
         offsets.data[p] = 128 - nx * offset;
         offsets.data[p + 1] = 128 - ny * offset;

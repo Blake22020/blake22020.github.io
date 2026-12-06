@@ -32,7 +32,7 @@ function paintRefraction(context, lens, width, height, distance) {
   const rows = Math.ceil(height * scale);
   const stepX = width / columns;
   const stepY = height / rows;
-  const bevel = Math.min(30, width * .09);
+  const bevel = Math.min(36, width * .105);
   context.canvas.width = columns;
   context.canvas.height = rows;
   const pixels = context.createImageData(columns, rows);
@@ -68,7 +68,7 @@ export function mountAboutOptics(motion) {
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const reduceTransparency = matchMedia('(prefers-reduced-transparency: reduce)');
   const context = supportsGlassRefraction() && document.createElement('canvas').getContext('2d');
-  const lens = context && createGlassFilter('about-liquid-lens');
+  const lens = context && createGlassFilter('about-liquid-lens', 94);
   let frame = 0;
   let idleTimer;
   let lastWidth, lastHeight, lastProgress, lastStill;

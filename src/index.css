@@ -278,7 +278,7 @@ body:has(dialog[open]) { overflow: hidden; }
 }
 .optics-glass.is-refractive { backdrop-filter: url(#about-liquid-lens); }
 .optics-glass svg { display: block; }
-.optics-glow { opacity: .31; }
+.optics-glow { opacity: .4; }
 .stack { background: #e0ead8; color: var(--ink); }
 .stack :focus-visible { outline-color: #244635; }
 .stack-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(24px, 5vw, 84px); }
