@@ -7,19 +7,17 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: github-pages
   cancel-in-progress: true
 
 jobs:
-  build-and-deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -38,6 +36,39 @@ jobs:
         uses: actions/upload-pages-artifact@v4
         with:
           path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Wait for Pages artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in {1..10}; do
+            if count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=github-pages" \
+                --jq '[.artifacts[] | select(.expired == false)] | length'); then
+              if [[ "$count" == 1 ]]; then
+                exit 0
+              fi
+              if [[ "$count" -gt 1 ]]; then
+                echo "::error::Multiple github-pages artifacts found for this run."
+                exit 1
+              fi
+            fi
+            if [[ "$attempt" -lt 10 ]]; then
+              sleep 3
+            fi
+          done
+          echo "::error::The github-pages artifact is still unavailable for this run."
+          exit 1
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
