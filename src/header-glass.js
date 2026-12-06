@@ -1,4 +1,5 @@
 import { createGlassFilter, supportsGlassRefraction } from './glass.js';
+import { glassContour } from './glass-contour.js';
 
 const padding = 12;
 const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
@@ -48,16 +49,15 @@ export function mountHeaderGlass() {
   const bar = header.querySelector('.header-inner');
   const pane = header.querySelector('.header-glass');
   const sheen = pane.querySelector('canvas').getContext('2d');
-  const mask = document.createElement('canvas').getContext('2d');
+  const outline = pane.querySelector('.header-rim path');
   const refraction = supportsGlassRefraction() && document.createElement('canvas').getContext('2d');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const reduceTransparency = matchMedia('(prefers-reduced-transparency: reduce)');
   const mobile = matchMedia('(max-width: 560px)');
   const controls = [...bar.querySelectorAll(':scope > .glass')];
-  if (!sheen || !mask) return;
-
-  const lens = refraction && createGlassFilter('header-liquid-lens');
+  const lens = refraction && sheen && createGlassFilter('header-liquid-lens');
   let geometry, maps, lastProgress;
+  let paintOptics, opticsProgress, idleTimer;
   let frame = 0;
   let progress;
   let speed = 0;
@@ -83,34 +83,34 @@ export function mountHeaderGlass() {
     const left = Math.min(brandEnd, nav.left, languageEnd) - 4;
     const right = Math.max(brandEnd + brand.width, languageEnd + language.width, nav.left + nav.width) + 4;
     const combined = roundedRect(left, top, right - left, bottom - top, Math.min(29, (bottom - top) / 2));
-    geometry = { boxes, travelX: [brandEnd - brand.left, 0, languageEnd - language.left], travelY, combined };
+    geometry = { width, height, boxes, travelX: [brandEnd - brand.left, 0, languageEnd - language.left], travelY, combined };
 
-    // The distance field and two PNG maps are rebuilt while scrolling. Render
-    // them at a bounded resolution and let the browser scale the glass layer.
-    const density = Math.min(0.4, 480 / width);
-    const w = Math.ceil(width * density);
-    const h = Math.ceil(height * density);
-    for (const context of [sheen, mask, refraction].filter(Boolean)) {
-      context.canvas.width = w;
-      context.canvas.height = h;
-    }
+    pane.classList.remove('is-refractive');
+    clearTimeout(idleTimer);
+    opticsProgress = undefined;
     if (lens) {
+      const density = Math.min(1, 960 / width);
+      const w = Math.ceil(width * density);
+      const h = Math.ceil(height * density);
+      for (const context of [sheen, refraction]) {
+        context.canvas.width = w;
+        context.canvas.height = h;
+      }
       lens.setAttribute('width', width);
       lens.setAttribute('height', height);
+      maps = {
+        w, h, dx: width / w, dy: height / h,
+        field: new Float32Array(w * h),
+        rim: sheen.createImageData(w, h),
+        offsets: refraction.createImageData(w, h),
+      };
     }
-    maps = {
-      w, h, dx: width / w, dy: height / h,
-      field: new Float32Array(w * h),
-      alpha: mask.createImageData(w, h),
-      rim: sheen.createImageData(w, h),
-      offsets: refraction && refraction.createImageData(w, h),
-    };
     lastProgress = undefined;
     schedule();
   }
 
   function render(morph) {
-    const { boxes, travelX, travelY, combined } = geometry;
+    const { width, height, boxes, travelX, travelY, combined } = geometry;
     const settled = ease(clamp((morph - .84) / .16));
     const draw = tension(morph, .76);
     const earlyDraw = .38 * tension(morph, .32) + .62 * tension(morph, .76);
@@ -130,15 +130,27 @@ export function mountHeaderGlass() {
       };
     });
 
-    const { w, h, dx, dy, field, alpha, rim, offsets } = maps;
+    function sample(x, y) {
+      if (settled === 1) return distance(x, y, combined);
+      const center = dropDistance(x, y, shapes[1]);
+      const right = join(center, dropDistance(x, y, shapes[2]), reach);
+      const drops = join(right, dropDistance(x, y, shapes[0]), reach * .82);
+      return settled ? mix(drops, distance(x, y, combined), settled) : drops;
+    }
+
+    const path = glassContour(width, height, sample);
+    pane.style.setProperty('--header-shape', 'path(evenodd, "' + path + '")');
+    outline.setAttribute('d', path);
+    bar.classList.add('has-liquid-glass');
+    paintOptics = () => renderOptics(sample, settled);
+  }
+
+  function renderOptics(sample, settled) {
+    const { w, h, dx, dy, field, rim, offsets } = maps;
     for (let row = 0; row < h; row++) {
       const y = (row + .5) * dy;
       for (let col = 0; col < w; col++) {
-        const x = (col + .5) * dx;
-        const center = dropDistance(x, y, shapes[1]);
-        const right = join(center, dropDistance(x, y, shapes[2]), reach);
-        const drops = join(right, dropDistance(x, y, shapes[0]), reach * .82);
-        field[row * w + col] = settled ? mix(drops, distance(x, y, combined), settled) : drops;
+        field[row * w + col] = sample((col + .5) * dx, y);
       }
     }
 
@@ -149,12 +161,9 @@ export function mountHeaderGlass() {
         const p = i * 4;
         const depth = -field[i];
         const coverage = clamp(.5 + depth / Math.max(dx, dy));
-        alpha.data[p + 3] = 255 * coverage;
         shade[p + 3] = 0;
-        if (offsets) {
-          offsets.data[p] = offsets.data[p + 1] = 128;
-          offsets.data[p + 3] = 255;
-        }
+        offsets.data[p] = offsets.data[p + 1] = 128;
+        offsets.data[p + 3] = 255;
         if (!coverage || depth > 20) continue;
 
         const gx = (field[i + (col < w - 1 ? 1 : 0)] - field[i - (col > 0 ? 1 : 0)]) / dx;
@@ -172,26 +181,15 @@ export function mountHeaderGlass() {
         shade[p + 2] = 255;
         shade[p + 3] = coverage * (lightAlongEdge * glint ** 3 * (148 * fineEdge + 30 * bevel ** 2) +
           reflection ** 4 * (76 * fineEdge + 24 * bevel ** 3) + 18 * fineEdge);
-        if (offsets) {
-          // Rounded glass bends hardest at the shoulder and falls away into a clear center.
-          const offset = (62 + 14 * settled) * bevel * bevel * Math.sqrt(bevel) * coverage;
-          offsets.data[p] = 128 - nx * offset;
-          offsets.data[p + 1] = 128 - ny * offset;
-        }
+        const offset = (62 + 14 * settled) * bevel * bevel * Math.sqrt(bevel) * coverage;
+        offsets.data[p] = 128 - nx * offset;
+        offsets.data[p + 1] = 128 - ny * offset;
       }
     }
 
-    mask.putImageData(alpha, 0, 0);
-    pane.style.setProperty('--header-mask', 'url("' + mask.canvas.toDataURL() + '")');
     sheen.putImageData(rim, 0, 0);
-    if (lens && !reduceTransparency.matches) {
-      refraction.putImageData(offsets, 0, 0);
-      lens.setAttribute('href', refraction.canvas.toDataURL());
-      pane.classList.add('is-refractive');
-    } else {
-      pane.classList.remove('is-refractive');
-    }
-    bar.classList.add('has-liquid-glass');
+    refraction.putImageData(offsets, 0, 0);
+    lens.setAttribute('href', refraction.canvas.toDataURL());
   }
 
   function update(time) {
@@ -202,11 +200,15 @@ export function mountHeaderGlass() {
     header.classList.toggle('on-light', Boolean(section?.matches('.work, .stack')));
     const still = reduceMotion.matches || document.documentElement.dataset.motion === 'off';
     const target = still ? Number(scrollY > 24) : clamp(scrollY / clamp(innerHeight * .48, 270, 420));
-    const dt = lastTime ? clamp((time - lastTime) / 1000, .001, .024) : 1 / 60;
+    const dt = lastTime ? Math.max(0, (time - lastTime) / 1000) : 1 / 60;
     lastTime = time;
     progress ??= target;
-    speed += ((target - progress) * 124 - speed * 22) * dt;
-    progress += speed * dt;
+    const displacement = progress - target;
+    const frequency = 20;
+    const spring = speed + frequency * displacement;
+    const decay = Math.exp(-frequency * dt);
+    progress = target + (displacement + spring * dt) * decay;
+    speed = (speed - frequency * spring * dt) * decay;
     const moving = !still && (Math.abs(target - progress) > .001 || Math.abs(speed) > .02);
     if (!moving) {
       progress = target;
@@ -215,10 +217,20 @@ export function mountHeaderGlass() {
     }
     const morph = clamp(progress);
     if (lastProgress !== morph) {
+      pane.classList.remove('is-refractive');
       render(morph);
       lastProgress = morph;
     }
-    if (moving) schedule();
+    clearTimeout(idleTimer);
+    if (moving) {
+      schedule();
+    } else if (lens && !reduceTransparency.matches) {
+      idleTimer = setTimeout(() => {
+        if (opticsProgress !== morph) paintOptics();
+        opticsProgress = morph;
+        pane.classList.add('is-refractive');
+      }, 120);
+    }
   }
 
   function schedule() {
@@ -240,7 +252,11 @@ export function mountHeaderGlass() {
   const observer = new ResizeObserver(measure);
   observer.observe(bar);
   controls.forEach(control => observer.observe(control));
-  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('scroll', () => {
+    pane.classList.remove('is-refractive');
+    clearTimeout(idleTimer);
+    schedule();
+  }, { passive: true });
   reduceMotion.addEventListener('change', schedule);
   reduceTransparency.addEventListener('change', measure);
   new MutationObserver(schedule).observe(document.documentElement, { attributeFilter: ['data-motion'] });

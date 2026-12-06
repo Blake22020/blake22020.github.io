@@ -370,7 +370,7 @@ section[id] { scroll-margin-top: 110px; }
   --light-y: 10px;
   pointer-events: none;
   visibility: hidden;
-  mask: var(--header-mask) 0 0 / 100% 100% no-repeat;
+  clip-path: var(--header-shape);
   background:
     radial-gradient(ellipse 110px 48px at var(--light-x) var(--light-y), #f0fff011, transparent),
     var(--glass-tint);
@@ -383,7 +383,9 @@ section[id] { scroll-margin-top: 110px; }
   --glass-tint: rgb(17 28 26 / .42);
   backdrop-filter: saturate(1.14) brightness(var(--glass-brightness, .72)) url(#header-liquid-lens);
 }
-.header-glass canvas { display: block; width: 100%; height: 100%; }
+.header-glass :is(svg, canvas) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.header-glass canvas, .header-glass.is-refractive .header-rim { visibility: hidden; }
+.header-glass.is-refractive canvas { visibility: visible; }
 .has-liquid-glass > .glass {
   background: transparent;
   border-color: transparent;
@@ -426,5 +428,5 @@ section[id] { scroll-margin-top: 110px; }
   }
   .site-header .header-glass { background: #24352f; backdrop-filter: none; -webkit-backdrop-filter: none; }
   .site-header.on-light .header-glass { background: #eef3ef; }
-  .header-glass canvas { visibility: hidden; }
+  .header-glass :is(canvas, .header-rim) { visibility: hidden; }
 }

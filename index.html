@@ -23,7 +23,19 @@
   <header class="site-header nav">
     <a class="skip" href="#main" data-en="Skip to content">К содержанию</a>
     <nav class="wrap header-inner" aria-label="Навигация" data-en-label="Navigation">
-      <div class="header-glass" aria-hidden="true"><canvas></canvas></div>
+      <div class="header-glass" aria-hidden="true">
+        <svg class="header-rim" width="100%" height="100%">
+          <defs>
+            <linearGradient id="header-rim-light" x2="0.35" y2="1">
+              <stop stop-color="#f1faff" stop-opacity=".63"/>
+              <stop offset=".48" stop-color="#f1faff" stop-opacity=".08"/>
+              <stop offset="1" stop-color="#f1faff" stop-opacity=".34"/>
+            </linearGradient>
+          </defs>
+          <path fill="none" stroke="url(#header-rim-light)" stroke-width="1.8" stroke-linejoin="round"/>
+        </svg>
+        <canvas></canvas>
+      </div>
       <a class="wordmark glass" data-glass="deep" href="#top">blake<span>.</span></a>
       <div class="glass navigation" data-glass="deep">
         <a href="#about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.5-4 3-6 7-6s6.5 2 7 6"/></svg><span data-en="About">Обо мне</span></a>
