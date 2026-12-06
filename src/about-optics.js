@@ -5,19 +5,19 @@ function lensField(width, height, progress) {
   const phase = progress * Math.PI * 2;
   const swing = Math.sin(phase);
   const drift = Math.cos(phase);
-  const approach = Math.sin(progress * Math.PI) ** 2;
+  const approach = Math.sin(progress * Math.PI) ** 8;
   const size = Math.min(width, height * 1.16);
   const large = {
-    x: width * (.38 + .07 * swing),
-    y: height * (.36 - .06 * drift),
-    radius: size * .244,
+    x: width * (.33 + .04 * swing),
+    y: height * (.35 - .06 * drift),
+    radius: size * .208,
   };
   const small = {
-    x: width * (.78 - .17 * approach - .08 * swing),
-    y: height * (.76 - .13 * approach + .065 * drift),
-    radius: size * .121,
+    x: width * (.79 - .16 * approach - .025 * swing),
+    y: height * (.76 - .15 * approach + .065 * drift),
+    radius: size * .104,
   };
-  const reach = size * .14;
+  const reach = size * .106;
 
   return (x, y) => joinGlass(
     Math.hypot(x - large.x, y - large.y) - large.radius,
