@@ -385,17 +385,17 @@ section[id] { scroll-margin-top: 110px; }
   pointer-events: none;
   visibility: hidden;
   clip-path: var(--header-shape);
-  background:
-    radial-gradient(ellipse 110px 48px at var(--light-x) var(--light-y), #f0fff011, transparent),
-    var(--glass-tint);
-  backdrop-filter: blur(6px) saturate(1.12);
-  -webkit-backdrop-filter: blur(6px) saturate(1.12);
+  background-color: var(--glass-tint);
+  background-image: radial-gradient(ellipse 110px 48px at var(--light-x) var(--light-y), #f0fff011, transparent);
+  transition: background-color .28s var(--ease);
+  backdrop-filter: blur(2px) saturate(1.12);
+  -webkit-backdrop-filter: blur(2px) saturate(1.12);
 }
 .header-inner > .header-glass { pointer-events: none; }
 .has-liquid-glass > .header-glass { visibility: visible; }
 .header-glass.is-refractive {
   --glass-tint: rgb(17 28 26 / .42);
-  backdrop-filter: saturate(1.14) brightness(var(--glass-brightness, .72)) url(#header-liquid-lens);
+  backdrop-filter: saturate(1.14) brightness(.8) url(#header-liquid-lens);
 }
 .header-glass svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .has-liquid-glass > .glass {
@@ -406,8 +406,9 @@ section[id] { scroll-margin-top: 110px; }
 .has-liquid-glass > .glass::after { content: none; }
 .site-header .wordmark, .site-header .navigation a, .site-header .languages button {
   text-shadow: 0 1px 5px #06120ed9;
+  transition: background-color .2s, color .22s var(--ease), text-shadow .22s var(--ease);
 }
-.site-header .wordmark span { color: #e4f2c5; }
+.site-header .wordmark span { color: #e4f2c5; transition: color .22s var(--ease); }
 .site-header .languages button[aria-pressed=true] {
   background: rgb(242 250 245 / .87);
   box-shadow: inset 0 1px 1px #fff9, 0 2px 5px #03130d24;
@@ -416,7 +417,6 @@ section[id] { scroll-margin-top: 110px; }
 }
 .site-header.on-light .header-glass {
   --glass-tint: rgb(242 248 243 / .67);
-  --glass-brightness: 1;
 }
 .site-header.on-light :is(.wordmark, .navigation, .languages),
 .site-header.on-light .wordmark span { color: #14251e; }

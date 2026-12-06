@@ -92,7 +92,7 @@ export function createHeaderRefraction() {
     merge.append(primitive('feMergeNode', { in: layer }));
   }
   filter.append(
-    primitive('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: .8, edgeMode: 'duplicate', result: 'softened' }),
+    primitive('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: .45, edgeMode: 'duplicate', result: 'softened' }),
     primitive('feFlood', { 'flood-color': '#808080', result: 'neutral' }),
     top,
     bottom,
