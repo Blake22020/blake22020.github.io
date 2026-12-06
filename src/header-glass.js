@@ -1,5 +1,6 @@
 import { createGlassFilter, supportsGlassRefraction } from './glass.js';
 import { glassContour, joinGlass } from './glass-contour.js';
+import { createLiveRefraction } from './live-refraction.js';
 
 const padding = 12;
 const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
@@ -49,7 +50,8 @@ export function mountHeaderGlass() {
   const controls = [...bar.querySelectorAll(':scope > .glass')];
   const lens = refraction && sheen && createGlassFilter('header-liquid-lens', 82);
   let geometry, maps, lastProgress;
-  let paintOptics, opticsProgress, idleTimer;
+  let paintOptics, paintLive, liveTexture, opticsProgress, idleTimer;
+  let lastLiveFrame = -Infinity;
   let frame = 0;
   let progress;
   let speed = 0;
@@ -76,9 +78,12 @@ export function mountHeaderGlass() {
     geometry = { width, height, boxes, travelX: [brandEnd - brand.left, 0, languageEnd - language.left], combined };
 
     pane.classList.remove('is-refractive');
+    pane.classList.remove('has-detailed-rim');
     clearTimeout(idleTimer);
     opticsProgress = undefined;
     if (lens) {
+      liveTexture = createLiveRefraction(width, height, 320);
+      lastLiveFrame = -Infinity;
       const density = Math.min(1, 960 / width);
       const w = Math.ceil(width * density);
       const h = Math.ceil(height * density);
@@ -131,6 +136,7 @@ export function mountHeaderGlass() {
     outline.setAttribute('d', path);
     bar.classList.add('has-liquid-glass');
     paintOptics = () => renderOptics(sample, settled);
+    paintLive = () => liveTexture(lens, sample, 22, 62 + 14 * settled);
   }
 
   function renderOptics(sample, settled) {
@@ -205,21 +211,29 @@ export function mountHeaderGlass() {
       lastTime = 0;
     }
     const morph = clamp(progress);
-    if (lastProgress !== morph) {
-      pane.classList.remove('is-refractive');
+    const shapeChanged = lastProgress !== morph;
+    if (shapeChanged) {
+      pane.classList.remove('has-detailed-rim');
       render(morph);
       lastProgress = morph;
+      opticsProgress = undefined;
     }
     clearTimeout(idleTimer);
-    if (moving) {
-      schedule();
-    } else if (lens && !reduceTransparency.matches) {
-      idleTimer = setTimeout(() => {
-        if (opticsProgress !== morph) paintOptics();
-        opticsProgress = morph;
+    if (lens && !reduceTransparency.matches) {
+      if (shapeChanged && (time - lastLiveFrame >= 32 || !moving)) {
+        paintLive();
+        lastLiveFrame = time;
         pane.classList.add('is-refractive');
-      }, 120);
+      }
+      if (!moving && opticsProgress !== morph) {
+        idleTimer = setTimeout(() => {
+          paintOptics();
+          opticsProgress = morph;
+          pane.classList.add('has-detailed-rim');
+        }, 120);
+      }
     }
+    if (moving) schedule();
   }
 
   function schedule() {
@@ -241,11 +255,7 @@ export function mountHeaderGlass() {
   const observer = new ResizeObserver(measure);
   observer.observe(bar);
   controls.forEach(control => observer.observe(control));
-  window.addEventListener('scroll', () => {
-    pane.classList.remove('is-refractive');
-    clearTimeout(idleTimer);
-    schedule();
-  }, { passive: true });
+  window.addEventListener('scroll', schedule, { passive: true });
   reduceMotion.addEventListener('change', schedule);
   reduceTransparency.addEventListener('change', measure);
   new MutationObserver(schedule).observe(document.documentElement, { attributeFilter: ['data-motion'] });

@@ -1,5 +1,6 @@
 import { glassContour, joinGlass } from './glass-contour.js';
 import { createGlassFilter, supportsGlassRefraction } from './glass.js';
+import { createLiveRefraction } from './live-refraction.js';
 
 function lensField(width, height, progress) {
   const phase = progress * Math.PI * 2;
@@ -72,22 +73,30 @@ export function mountAboutOptics(motion) {
   let frame = 0;
   let idleTimer;
   let lastWidth, lastHeight, lastProgress, lastStill;
-  let distance;
+  let distance, liveTexture;
+  let lastLiveFrame = -Infinity;
+  let liveDirty = true;
   let opticsReady = false;
-  let inView = false;
 
-  function update() {
+  function update(time) {
     frame = 0;
     const { top, bottom } = panel.getBoundingClientRect();
     const width = panel.clientWidth;
     const height = panel.clientHeight;
-    inView = bottom > 0 && top < innerHeight;
+    const inView = bottom > 0 && top < innerHeight;
     if (!width || !height) return;
 
     const still = reduceMotion.matches || motion.getAttribute('aria-pressed') === 'true'
       || document.documentElement.dataset.motion === 'off';
     const progress = still ? .5 : Math.min(1, Math.max(0, (innerHeight - top) / (innerHeight + height)));
-    if (progress !== lastProgress || width !== lastWidth || height !== lastHeight || still !== lastStill) {
+    const resized = width !== lastWidth || height !== lastHeight;
+    if (resized && lens) {
+      liveTexture = createLiveRefraction(width, height, 170);
+      lens.setAttribute('width', width);
+      lens.setAttribute('height', height);
+      lastLiveFrame = -Infinity;
+    }
+    if (progress !== lastProgress || resized || still !== lastStill) {
       lastProgress = progress;
       lastWidth = width;
       lastHeight = height;
@@ -99,16 +108,24 @@ export function mountAboutOptics(motion) {
       glass.style.setProperty('--optics-shape', 'path(evenodd, "' + path + '")');
       rims.forEach(rim => rim.setAttribute('d', path));
       opticsReady = false;
-      glass.classList.remove('is-refractive');
+      liveDirty = true;
     }
 
     clearTimeout(idleTimer);
     if (inView && lens && !reduceTransparency.matches) {
-      idleTimer = setTimeout(() => {
-        if (!opticsReady) paintRefraction(context, lens, width, height, distance);
-        opticsReady = true;
-        glass.classList.add('is-refractive');
-      }, 140);
+      if (liveDirty && (time - lastLiveFrame >= 32 || !glass.classList.contains('is-refractive'))) {
+        liveTexture(lens, distance, Math.min(36, width * .105), 88);
+        lastLiveFrame = time;
+        liveDirty = false;
+      }
+      glass.classList.add('is-refractive');
+      if (!opticsReady) {
+        idleTimer = setTimeout(() => {
+          paintRefraction(context, lens, width, height, distance);
+          opticsReady = true;
+          liveDirty = false;
+        }, 140);
+      }
     } else {
       glass.classList.remove('is-refractive');
     }
@@ -118,11 +135,7 @@ export function mountAboutOptics(motion) {
     if (!frame) frame = requestAnimationFrame(update);
   }
 
-  window.addEventListener('scroll', () => {
-    clearTimeout(idleTimer);
-    if (inView) glass.classList.remove('is-refractive');
-    schedule();
-  }, { passive: true });
+  window.addEventListener('scroll', schedule, { passive: true });
   window.addEventListener('resize', schedule);
   reduceMotion.addEventListener('change', schedule);
   reduceTransparency.addEventListener('change', schedule);

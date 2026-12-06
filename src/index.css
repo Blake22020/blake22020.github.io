@@ -396,8 +396,8 @@ section[id] { scroll-margin-top: 110px; }
   backdrop-filter: saturate(1.14) brightness(var(--glass-brightness, .72)) url(#header-liquid-lens);
 }
 .header-glass :is(svg, canvas) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-.header-glass canvas, .header-glass.is-refractive .header-rim { visibility: hidden; }
-.header-glass.is-refractive canvas { visibility: visible; }
+.header-glass canvas, .header-glass.has-detailed-rim .header-rim { visibility: hidden; }
+.header-glass.has-detailed-rim canvas { visibility: visible; }
 .has-liquid-glass > .glass {
   background: transparent;
   border-color: transparent;
