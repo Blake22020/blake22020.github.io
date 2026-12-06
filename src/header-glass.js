@@ -31,11 +31,9 @@ function dropDistance(x, y, shape) {
   const across = (x - shape.x) / (shape.flatX + shape.radius);
   const down = (y - shape.y) / (shape.flatY + shape.radius);
   const horizontal = clamp(1 - down * down * .56);
-  const vertical = clamp(1 - across * across * .65);
   const stretchX = (shape.pullRight * ease(clamp(across * 1.45)) -
     shape.pullLeft * ease(clamp(-across * 1.45))) * horizontal;
-  const stretchY = shape.pullDown * ease(clamp(down * Math.sign(shape.pullDown) * 1.45)) * vertical;
-  return distance(x - stretchX, y - stretchY, shape);
+  return distance(x - stretchX, y, shape);
 }
 
 // Blend the distance fields before taking their outline, so the neck has its own normals.
@@ -72,18 +70,16 @@ export function mountHeaderGlass() {
     }));
     const width = bar.clientWidth + padding * 2;
     const height = bar.clientHeight + padding * 2;
-    const center = nav.left + nav.width / 2;
-    const halfWidth = Math.max(nav.width / 2, (brand.width + language.width + 12) / 2);
-    const brandEnd = mobile.matches ? center - halfWidth : nav.left - brand.width - 4;
-    const languageEnd = mobile.matches ? center + halfWidth - language.width : nav.left + nav.width + 4;
-    const travelY = mobile.matches ? [3, -3, 3] : [0, 0, 0];
+    const gap = mobile.matches ? 2 : 4;
+    const brandEnd = nav.left - brand.width - gap;
+    const languageEnd = nav.left + nav.width + gap;
     const boxes = [brand, nav, language];
-    const top = Math.min(...boxes.map((box, index) => box.top + travelY[index])) - 3;
-    const bottom = Math.max(...boxes.map((box, index) => box.top + travelY[index] + box.height)) + 3;
+    const top = Math.min(...boxes.map(box => box.top)) - 3;
+    const bottom = Math.max(...boxes.map(box => box.top + box.height)) + 3;
     const left = Math.min(brandEnd, nav.left, languageEnd) - 4;
     const right = Math.max(brandEnd + brand.width, languageEnd + language.width, nav.left + nav.width) + 4;
     const combined = roundedRect(left, top, right - left, bottom - top, Math.min(29, (bottom - top) / 2));
-    geometry = { width, height, boxes, travelX: [brandEnd - brand.left, 0, languageEnd - language.left], travelY, combined };
+    geometry = { width, height, boxes, travelX: [brandEnd - brand.left, 0, languageEnd - language.left], combined };
 
     pane.classList.remove('is-refractive');
     clearTimeout(idleTimer);
@@ -110,7 +106,7 @@ export function mountHeaderGlass() {
   }
 
   function render(morph) {
-    const { width, height, boxes, travelX, travelY, combined } = geometry;
+    const { width, height, boxes, travelX, combined } = geometry;
     const settled = ease(clamp((morph - .84) / .16));
     const draw = tension(morph, .76);
     const earlyDraw = .38 * tension(morph, .32) + .62 * tension(morph, .76);
@@ -120,13 +116,11 @@ export function mountHeaderGlass() {
       const phase = index === 0 ? clamp((morph - .025) / .975) : morph;
       const movement = ease(phase);
       const x = travelX[index] * movement;
-      const y = travelY[index] * movement;
-      controls[index].style.translate = x + 'px ' + y + 'px';
+      controls[index].style.translate = x + 'px';
       return {
-        ...roundedRect(left + x, top + y, width, height, height / 2),
+        ...roundedRect(left + x, top, width, height, height / 2),
         pullLeft: index === 0 ? 0 : (index === 2 ? 36 : 28) * earlyDraw * (isMobile ? .34 : 1),
         pullRight: index === 2 ? 0 : (index === 1 ? 34 : 26) * draw * (isMobile ? .34 : 1),
-        pullDown: isMobile ? (index === 1 ? -7 * draw : 8 * earlyDraw) : 0,
       };
     });
 
